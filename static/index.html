@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="Industrial Digital Twin operations dashboard">
+  <title>Foundry Twin — Operations Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-brand">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <span>FOUNDRY<span class="brand-light">TWIN</span></span>
+    </div>
+    <div class="auth-copy">
+      <p class="eyebrow">INDUSTRIAL INTELLIGENCE PLATFORM</p>
+      <h1>See your operation<br><span>in a new light.</span></h1>
+      <p class="muted">A live digital twin for production, quality, and operational decisions.</p>
+      <div class="auth-signal"><span class="signal-dot"></span> Simulation engine ready</div>
+    </div>
+    <section class="auth-card" aria-labelledby="auth-title">
+      <div class="auth-switch" role="tablist" aria-label="Account access">
+        <button id="show-login" class="auth-tab active" type="button" role="tab" aria-selected="true">Sign in</button>
+        <button id="show-signup" class="auth-tab" type="button" role="tab" aria-selected="false">Create account</button>
+      </div>
+      <h2 id="auth-title">Welcome back</h2>
+      <p id="auth-subtitle" class="muted">Sign in to your operations workspace.</p>
+      <form id="login-form" class="stack-form">
+        <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="320" placeholder="you@company.com"></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="Your password"></label>
+        <button class="button primary full" type="submit">Sign in <span aria-hidden="true">→</span></button>
+      </form>
+      <form id="signup-form" class="stack-form hidden">
+        <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="320" placeholder="you@company.com"></label>
+        <label>Password<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="At least 8 characters"></label>
+        <button class="button primary full" type="submit">Create workspace <span aria-hidden="true">→</span></button>
+      </form>
+      <p id="auth-message" class="form-message" aria-live="polite"></p>
+      <p class="auth-footnote">Your session token stays in this browser tab and is cleared when you sign out.</p>
+    </section>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <a class="sidebar-brand" href="#overview" aria-label="Foundry Twin home">
+        <div class="brand-mark small" aria-hidden="true"><span></span><span></span><span></span></div>
+        <span>FOUNDRY<span class="brand-light">TWIN</span></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">◫</span>Overview</button>
+        <button class="nav-item" data-view="lines"><span class="nav-icon">▦</span>Factory lines</button>
+        <button class="nav-item" data-view="simulation"><span class="nav-icon">⌁</span>Simulation</button>
+        <button class="nav-item" data-view="disruptions"><span class="nav-icon">◈</span>Disruptions</button>
+        <button class="nav-item" data-view="agents"><span class="nav-icon">✳</span>AI agents</button>
+        <div class="nav-divider"></div>
+        <div class="workspace-label">ACCOUNT</div>
+        <button class="nav-item" data-view="keys"><span class="nav-icon">⌘</span>API keys</button>
+        <button class="nav-item" data-view="usage"><span class="nav-icon">◷</span>Usage &amp; plan</button>
+        <button class="nav-item" data-view="account"><span class="nav-icon">◎</span>Account</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection-card"><span class="signal-dot"></span><div><strong>Digital twin online</strong><small>Simulation services ready</small></div></div>
+        <button id="sidebar-logout" class="nav-item logout-button"><span class="nav-icon">↪</span>Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button id="menu-toggle" class="icon-button menu-toggle" type="button" aria-label="Open navigation">☰</button>
+        <div class="breadcrumbs"><span>Workspace</span><b>/</b><strong id="page-crumb">Overview</strong></div>
+        <div class="topbar-right">
+          <span id="plan-pill" class="plan-pill">FREE PLAN</span>
+          <span id="user-avatar" class="avatar">FT</span>
+          <span id="top-user-email" class="top-user-email">Operator</span>
+        </div>
+      </header>
+
+      <div id="global-message" class="global-message" role="status" aria-live="polite"></div>
+      <div class="content-wrap">
+        <section id="view-overview" class="page-view">
+          <div class="page-heading heading-row">
+            <div><p class="eyebrow">OPERATIONS CENTER</p><h1>Overview</h1><p class="muted">Your factory at a glance. Production intelligence, all in one place.</p></div>
+            <label class="line-select-label">Active line<select id="overview-line-select" aria-label="Select active factory line"><option value="">No factory lines</option></select></label>
+          </div>
+          <div class="metric-grid">
+            <article class="metric-card"><div class="metric-top"><span>UNITS PRODUCED</span><span class="metric-icon cyan">▥</span></div><strong id="metric-produced">—</strong><p>Across recent simulation ticks</p><div class="metric-foot"><span class="mini-dot cyan-bg"></span><span id="metric-ticks">No ticks yet</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>DEFECTIVE UNITS</span><span class="metric-icon amber">⌁</span></div><strong id="metric-defects">—</strong><p>Recent production quality</p><div class="metric-foot"><span class="mini-dot amber-bg"></span><span id="metric-defect-rate">Defect rate —</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>FACTORY LINES</span><span class="metric-icon blue">▦</span></div><strong id="metric-lines">0 <small>/ 1</small></strong><p>Your current line capacity</p><div class="metric-foot"><span class="mini-dot blue-bg"></span><span id="metric-plan-foot">Free plan</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>AGENT RUNS TODAY</span><span class="metric-icon violet">✳</span></div><strong id="metric-agents">0 <small>/ 10</small></strong><p>UTC daily allowance</p><div class="metric-foot"><span class="mini-dot violet-bg"></span><span id="metric-agent-foot">AI crew standing by</span></div></article>
+          </div>
+          <div class="overview-grid">
+            <article class="panel recent-panel"><div class="panel-heading"><div><p class="eyebrow">LIVE SNAPSHOT</p><h2>Station output</h2></div><button class="text-button" data-go="simulation">Open simulation <span>→</span></button></div><div id="overview-stations" class="station-list empty-note">Select a line with production data to see station output.</div></article>
+            <article class="panel quick-panel"><div class="panel-heading"><div><p class="eyebrow">QUICK ACTIONS</p><h2>Keep things moving</h2></div></div><button class="quick-action" data-go="simulation"><span class="quick-icon cyan">▶</span><span><strong>Run simulation</strong><small>Generate production events</small></span><b>→</b></button><button class="quick-action" data-go="agents"><span class="quick-icon violet">✳</span><span><strong>Ask the AI crew</strong><small>Get operational recommendations</small></span><b>→</b></button><button class="quick-action" data-go="disruptions"><span class="quick-icon amber">◈</span><span><strong>Inject a disruption</strong><small>Model an industrial event</small></span><b>→</b></button></article>
+          </div>
+          <article class="panel reports-panel"><div class="panel-heading"><div><p class="eyebrow">RECENT INTELLIGENCE</p><h2>Latest agent reports</h2></div><button class="text-button" data-go="agents">View all <span>→</span></button></div><div id="overview-reports" class="report-list empty-note">Agent reports will appear here after your first run.</div></article>
+        </section>
+
+        <section id="view-lines" class="page-view hidden">
+          <div class="page-heading"><p class="eyebrow">CONFIGURATION</p><h1>Factory lines</h1><p class="muted">Configure the production stations in your digital twin.</p></div>
+          <div class="two-column-layout">
+            <article class="panel"><div class="panel-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h2>Lines <span id="line-count-label" class="count-badge">0</span></h2></div><button id="refresh-lines" class="icon-button" type="button" aria-label="Refresh lines">↻</button></div><div id="line-list" class="line-list empty-note">No factory lines yet. Create one to get started.</div><div id="line-limit-note" class="limit-note">Free plan: 1 factory line maximum.</div></article>
+            <article class="panel"><div class="panel-heading"><div><p class="eyebrow">NEW DIGITAL TWIN</p><h2>Create a factory line</h2></div></div><form id="create-line-form" class="stack-form">
+              <label>Line name<input name="name" required maxlength="120" placeholder="e.g. North Assembly"></label>
+              <div class="form-heading"><div><strong>Stations</strong><small>At least one station is required</small></div><button id="add-station" class="button secondary compact" type="button">＋ Add station</button></div>
+              <div id="station-editor" class="station-editor"></div>
+              <button class="button primary" type="submit">Create factory line <span>→</span></button>
+              <p class="muted small-copy">Station production rates are units per simulation tick. Defect rates use a value from 0 to 1.</p>
+            </form></article>
+          </div>
+          <article class="panel detail-panel"><div class="panel-heading"><div><p class="eyebrow">LINE CONFIGURATION</p><h2 id="line-detail-title">Select a line</h2></div></div><div id="line-detail" class="empty-note">Choose one of your lines to inspect its configured stations.</div></article>
+        </section>
+
+        <section id="view-simulation" class="page-view hidden">
+          <div class="page-heading"><p class="eyebrow">PRODUCTION ENGINE</p><h1>Simulation</h1><p class="muted">Run deterministic-by-data production ticks and inspect the latest results.</p></div>
+          <article class="panel simulation-control"><div><p class="eyebrow">SIMULATION CONTROL</p><h2>Run production ticks</h2><p class="muted">Each tick creates a persisted event for every configured station.</p></div><form id="simulation-form" class="inline-form"><label>Ticks<input id="tick-count" type="number" value="1" min="1" max="50" required></label><button class="button primary" type="submit">Run simulation <span>▶</span></button></form></article>
+          <div class="metric-grid compact-grid"><article class="metric-card"><div class="metric-top"><span>LATEST TICK</span><span class="metric-icon cyan">⌁</span></div><strong id="simulation-latest-tick">—</strong><p>Most recent persisted tick</p></article><article class="metric-card"><div class="metric-top"><span>TICKS CONSIDERED</span><span class="metric-icon blue">◷</span></div><strong id="simulation-ticks-considered">—</strong><p>Recent summary window</p></article><article class="metric-card"><div class="metric-top"><span>RECENT DEFECT RATE</span><span class="metric-icon amber">⌁</span></div><strong id="simulation-defect-rate">—</strong><p>Defective units ÷ units produced</p></article></div>
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">LATEST RESULTS</p><h2>Station production</h2></div><span id="simulation-line-label" class="muted"></span></div><div id="simulation-results" class="table-wrap empty-note">Run a tick to see station results.</div></article>
+        </section>
+
+        <section id="view-disruptions" class="page-view hidden">
+          <div class="page-heading"><p class="eyebrow">SCENARIO MODELING</p><h1>Disruptions</h1><p class="muted">Inject an industrial event and observe how it changes the production twin.</p></div>
+          <div class="two-column-layout">
+            <article class="panel"><div class="panel-heading"><div><p class="eyebrow">INJECT EVENT</p><h2>Configure disruption</h2></div></div><form id="disruption-form" class="stack-form">
+              <label>Disruption type<select name="disruption_type" required><option value="machine_breakdown">Machine breakdown</option><option value="supply_delay">Supply delay</option><option value="quality_drop">Quality drop</option></select></label>
+              <label>Severity <span class="field-hint">0–1</span><input name="severity" type="number" min="0" max="1" step="0.01" value="0.5" required></label>
+              <label>Duration in ticks<input name="duration_ticks" type="number" min="1" max="1000" value="5" required></label>
+              <div class="callout">The disruption starts on the next simulation tick. Duration is measured in ticks, not wall-clock time.</div>
+              <button class="button primary" type="submit">Inject disruption <span>→</span></button>
+            </form></article>
+            <article class="panel"><div class="panel-heading"><div><p class="eyebrow">LINE EVENT LOG</p><h2>Disruption history</h2></div><button id="refresh-disruptions" class="icon-button" type="button" aria-label="Refresh disruptions">↻</button></div><div id="disruption-list" class="disruption-list empty-note">Select a factory line to view disruption history.</div></article>
+          </div>
+        </section>
+
+        <section id="view-agents" class="page-view hidden">
+          <div class="page-heading heading-row"><div><p class="eyebrow">DECISION SUPPORT</p><h1>AI agents</h1><p class="muted">Python calculates every metric. Agents interpret the measured data and recommend actions.</p></div><button id="run-all-agents" class="button primary" type="button">Run full crew <span>✳</span></button></div>
+          <div class="agent-grid">
+            <article class="agent-card"><div class="agent-symbol cyan">◷</div><div class="agent-card-head"><div><p class="eyebrow">PRODUCTION</p><h2>Scheduler</h2></div><span class="agent-status">READY</span></div><p class="muted">Reviews the latest 10 ticks and active disruptions to suggest production priorities.</p><button class="button secondary agent-run" data-agent="scheduler" type="button">Run scheduler <span>→</span></button><div id="agent-scheduler" class="agent-report empty-note">No report yet.</div></article>
+            <article class="agent-card"><div class="agent-symbol violet">✳</div><div class="agent-card-head"><div><p class="eyebrow">QUALITY CONTROL</p><h2>Quality</h2></div><span class="agent-status">READY</span></div><p class="muted">Calculates station defect rates and flags rates above the 5% threshold.</p><button class="button secondary agent-run" data-agent="quality" type="button">Run quality <span>→</span></button><div id="agent-quality" class="agent-report empty-note">No report yet.</div></article>
+            <article class="agent-card"><div class="agent-symbol amber">⌁</div><div class="agent-card-head"><div><p class="eyebrow">ASSET HEALTH</p><h2>Maintenance</h2></div><span class="agent-status">READY</span></div><p class="muted">Uses cumulative production as a wear proxy; review threshold is 5,000 units.</p><button class="button secondary agent-run" data-agent="maintenance" type="button">Run maintenance <span>→</span></button><div id="agent-maintenance" class="agent-report empty-note">No report yet.</div></article>
+            <article class="agent-card coordinator-card"><div class="agent-symbol blue">◎</div><div class="agent-card-head"><div><p class="eyebrow">OPERATIONS LEAD</p><h2>Coordinator</h2></div><span class="agent-status">READY</span></div><p class="muted">Combines the specialist reports into a prioritized plan and resolves conflicts.</p><button class="button secondary agent-run" data-agent="run-all" type="button">Run full crew <span>→</span></button><div id="agent-coordinator" class="agent-report empty-note">No report yet.</div></article>
+          </div>
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">SAVED INTELLIGENCE</p><h2>Report history</h2></div><button id="refresh-reports" class="icon-button" type="button" aria-label="Refresh reports">↻</button></div><div id="agent-history" class="report-list empty-note">No reports for this line yet.</div></article>
+        </section>
+
+        <section id="view-keys" class="page-view hidden">
+          <div class="page-heading"><p class="eyebrow">DEVELOPER ACCESS</p><h1>API keys</h1><p class="muted">Create keys for secure access to your public digital-twin API.</p></div>
+          <div class="two-column-layout keys-layout">
+            <article class="panel"><div class="panel-heading"><div><p class="eyebrow">NEW CREDENTIAL</p><h2>Create API key</h2></div></div><form id="create-key-form" class="stack-form"><label>Key name<input name="name" required maxlength="100" placeholder="e.g. Plant monitoring service"></label><button class="button primary" type="submit">Create key <span>→</span></button></form><div class="callout">The full key is shown once. Copy it now; only its short prefix is available later.</div><div id="new-key-reveal" class="new-key-reveal hidden"><p class="eyebrow">COPY THIS KEY NOW</p><div class="key-value-row"><code id="new-key-value"></code><button id="copy-new-key" class="button secondary compact" type="button">Copy</button></div></div></article>
+            <article class="panel"><div class="panel-heading"><div><p class="eyebrow">CREDENTIALS</p><h2>Your API keys</h2></div><button id="refresh-keys" class="icon-button" type="button" aria-label="Refresh API keys">↻</button></div><div id="api-key-list" class="key-list empty-note">No API keys created yet.</div></article>
+          </div>
+          <article class="panel public-api-panel"><div><p class="eyebrow">PUBLIC STATUS API</p><h2>Connect a client</h2><p class="muted">Send your key in the <code>x-api-key</code> header. Requests are limited to 30 per minute per key and count toward your daily API quota.</p><pre>GET /api/v1/lines/{line_id}/status
+x-api-key: dts_…</pre></div></article>
+        </section>
+
+        <section id="view-usage" class="page-view hidden">
+          <div class="page-heading"><p class="eyebrow">PLAN &amp; CAPACITY</p><h1>Usage and plan</h1><p class="muted">Your entitlements and usage reset on the UTC calendar day shown below.</p></div>
+          <article class="plan-banner"><div><p class="eyebrow">CURRENT ENTITLEMENT</p><h2 id="usage-plan-title">Free plan</h2><p id="usage-reset-label">Usage date —</p></div><span id="usage-plan-mark" class="plan-mark">FREE</span></article>
+          <div class="usage-grid">
+            <article class="panel usage-card"><div class="usage-title"><span class="metric-icon blue">▦</span><div><p class="eyebrow">FACTORY LINES</p><h2><span id="usage-lines-value">0</span><small id="usage-lines-limit"> / 1</small></h2></div></div><div class="progress-track"><span id="usage-lines-bar" class="progress-fill blue-fill"></span></div><p class="muted">Configured production lines</p></article>
+            <article class="panel usage-card"><div class="usage-title"><span class="metric-icon violet">✳</span><div><p class="eyebrow">AGENT RUNS TODAY</p><h2><span id="usage-agents-value">0</span><small id="usage-agents-limit"> / 10</small></h2></div></div><div class="progress-track"><span id="usage-agents-bar" class="progress-fill violet-fill"></span></div><p class="muted">UTC daily quota</p></article>
+            <article class="panel usage-card"><div class="usage-title"><span class="metric-icon cyan">⌘</span><div><p class="eyebrow">PUBLIC API CALLS</p><h2><span id="usage-api-value">0</span><small id="usage-api-limit"> / 200</small></h2></div></div><div class="progress-track"><span id="usage-api-bar" class="progress-fill cyan-fill"></span></div><p class="muted">UTC daily quota</p></article>
+          </div>
+          <article class="panel plan-comparison"><div class="panel-heading"><div><p class="eyebrow">ENTITLEMENT REFERENCE</p><h2>Free and Pro limits</h2></div><span class="muted">Plan changes are managed outside this dashboard.</span></div><div class="table-wrap"><table><thead><tr><th>Feature</th><th>Free</th><th>Pro</th></tr></thead><tbody><tr><td>Factory lines</td><td>1</td><td>999</td></tr><tr><td>Agent runs / UTC day</td><td>10</td><td>1,000</td></tr><tr><td>Public API calls / UTC day</td><td>200</td><td>50,000</td></tr></tbody></table></div></article>
+        </section>
+
+        <section id="view-account" class="page-view hidden">
+          <div class="page-heading"><p class="eyebrow">PERSONAL WORKSPACE</p><h1>Account</h1><p class="muted">Signed-in account details and session controls.</p></div>
+          <article class="panel account-panel"><span id="account-avatar" class="avatar large">FT</span><div><p class="eyebrow">SIGNED IN AS</p><h2 id="account-email">—</h2><p class="muted">Current plan: <strong id="account-plan">Free</strong></p></div><button id="account-logout" class="button secondary" type="button">Sign out</button></article>
+          <div class="callout security-note">The session token is held in session storage for this tab. Signing out clears it. Do not share your password or API keys.</div>
+        </section>
+      </div>
+      <footer class="app-footer"><span>FOUNDRY TWIN</span><span>Industrial Digital Twin · Operations Console</span><span id="footer-date"></span></footer>
+    </main>
+  </div>
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
